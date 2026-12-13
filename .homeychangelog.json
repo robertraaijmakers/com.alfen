@@ -45,5 +45,8 @@
   },
   "2.1.4": {
     "en": "Trying a fix for setting the limit through a device card."
+  },
+  "2.1.6": {
+    "en": "Improvements to fix time-outs and charger crashes on some devices."
   }
 }
