@@ -44,6 +44,9 @@ class MyDevice extends Homey.Device {
   #fastPollSeconds: number = 5;
   #lastLimitReadAt: number = 0;
   #guardLogged: boolean = false;
+  /** Target power requests in progress, and when the last one ended (see #isAutoStartFromTargetPower). */
+  #targetPowerRequests: number = 0;
+  #lastTargetPowerRequestAt: number = 0;
 
   /**
    * onInit is called when the device is initialized.
@@ -605,7 +608,13 @@ class MyDevice extends Homey.Device {
     });
 
     this.registerCapabilityListener('target_power', async (value) => {
-      await this.#setStationLimit(Number(value));
+      this.#targetPowerRequests += 1;
+      try {
+        await this.#setStationLimit(Number(value));
+      } finally {
+        this.#targetPowerRequests -= 1;
+        this.#lastTargetPowerRequestAt = Date.now();
+      }
     });
 
     this.registerCapabilityListener('homey_connection', async (value) => {
@@ -613,6 +622,10 @@ class MyDevice extends Homey.Device {
     });
 
     this.registerCapabilityListener('evcharger_charging', async (value) => {
+      if (value && this.#isAutoStartFromTargetPower()) {
+        this.log('Start charging ignored: sent by Homey along with target_power, which already set the limit.');
+        return;
+      }
       await this.#setChargingEnabled(Boolean(value));
     });
   }
@@ -757,6 +770,15 @@ class MyDevice extends Homey.Device {
     }
 
     return 0;
+  }
+
+  /**
+   * Homey's 'Set the target power' Flow card also sets evcharger_charging to true. Starting means
+   * charging at maximum power, so that automatic start would overwrite the requested target power.
+   * Homey does not tell us where a start comes from, so recognise it by its timing.
+   */
+  #isAutoStartFromTargetPower(): boolean {
+    return this.#targetPowerRequests > 0 || Date.now() - this.#lastTargetPowerRequestAt < 5_000;
   }
 
   async #setChargingEnabled(enabled: boolean) {

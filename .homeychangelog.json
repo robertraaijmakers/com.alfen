@@ -48,5 +48,8 @@
   },
   "2.1.6": {
     "en": "Improvements to fix time-outs and charger crashes on some devices."
+  },
+  "2.1.7": {
+    "en": "Possible fix for issue with out-of-the-box target power card."
   }
 }

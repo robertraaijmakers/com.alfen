@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.alfen",
-  "version": "2.1.6",
+  "version": "2.1.7",
   "compatibility": ">=12.13.0",
   "sdk": 3,
   "platforms": [
@@ -820,6 +820,8 @@
           "min": 0,
           "max": 22080,
           "step": 230,
+          "excludeMin": 0,
+          "excludeMax": 1380,
           "setable": true
         },
         "chargeid": {
